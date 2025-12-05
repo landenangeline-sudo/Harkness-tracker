@@ -1,0 +1,336 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">---</p>
+<p class="p2"><br></p>
+<p class="p1"># 📄 index.html (with Print Summary button added)</p>
+<p class="p2"><br></p>
+<p class="p1">**Everything is fully updated and self‑contained.**</p>
+<p class="p2"><br></p>
+<p class="p1">```html</p>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;</p>
+<p class="p1">&lt;title&gt;Harkness Tracker&lt;/title&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#canvas { border: 1px solid #aaa; background: #fff; width: 100%; height: 60vh; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#students, #nameEditor {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.student, .nameBox {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 6px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #e0e0e0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.nameBox {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid #ccc;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: 120px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.student.active { background: #ffd966; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#rubricArea { margin-top: 20px; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#rubricBtns {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.rubric-btn {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 6px 8px; font-size: 14px; border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 4px; cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.pos { background: #d4edda; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.neg { background: #f8d7da; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.rubric-explain {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin-bottom: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#reset, #printSummary {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin-top: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 8px 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #b3d1ff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-size: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#reset { background: #ffb3b3; }</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h2&gt;Harkness Discussion Tracker&lt;/h2&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;p&gt;Edit names below, click a student to add rubric marks or draw connections.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h3&gt;Edit Student Names&lt;/h3&gt;</p>
+<p class="p1">&lt;div id="nameEditor"&gt;&lt;/div&gt;</p>
+<p class="p1">&lt;button id="applyNames"&gt;Apply Name Changes&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;canvas id="canvas"&gt;&lt;/canvas&gt;</p>
+<p class="p1">&lt;div id="students"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h3&gt;Rubric Marks&lt;/h3&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="rubricArea"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Teacher-only rubric explanations --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;SU&lt;/strong&gt; = Speak Up (student contributes)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;BO&lt;/strong&gt; = Build On (adds to someone’s idea)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;OI&lt;/strong&gt; = Original Idea (introduces new point)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;DG&lt;/strong&gt; = Disagree (respectfully challenges)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;DR&lt;/strong&gt; = Disrespectful&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;DM&lt;/strong&gt; = Dominating&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;SL&lt;/strong&gt; = Sleeping / disengaged&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="rubric-explain"&gt;&lt;strong&gt;OT&lt;/strong&gt; = Off Topic&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Rubric Buttons --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="rubricBtns"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn pos" data-code="SU"&gt;SU&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn pos" data-code="BO"&gt;BO&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn pos" data-code="OI"&gt;OI&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn pos" data-code="DG"&gt;DG&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn neg" data-code="DR"&gt;DR&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn neg" data-code="DM"&gt;DM&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn neg" data-code="SL"&gt;SL&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="rubric-btn neg" data-code="OT"&gt;OT&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;button id="reset"&gt;Reset All Tracking&lt;/button&gt;</p>
+<p class="p1">&lt;button id="printSummary"&gt;Print Summary&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">/* ========== INITIAL NAMES ========== */</p>
+<p class="p1">let names = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Ava","Leo","Maya","Ethan","Sofia",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Noah","Liam","Emma","Lucas","Isabella"</p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">const rubricCodes = ["SU","BO","OI","DG","DR","DM","SL","OT"];</p>
+<p class="p1">let studentData = {};</p>
+<p class="p1">let lines = [];</p>
+<p class="p1">let selected = null;</p>
+<p class="p1">let students = [];</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== INIT DATA ========== */</p>
+<p class="p1">function initializeData() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>studentData = {};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>names.forEach(n =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>studentData[n] = {};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rubricCodes.forEach(code =&gt; studentData[n][code] = 0);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== NAME EDITOR ========== */</p>
+<p class="p1">function refreshNameEditor() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const editor = document.getElementById("nameEditor");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>editor.innerHTML = "";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>names.forEach((name, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const input = document.createElement("input");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input.className = "nameBox";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input.value = name;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input.dataset.index = i;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>editor.appendChild(input);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">document.getElementById("applyNames").onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const boxes = document.querySelectorAll(".nameBox");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let newNames = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>boxes.forEach(b =&gt; newNames.push(b.value.trim() || "Student"));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let oldData = JSON.parse(JSON.stringify(studentData));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let oldNames = [...names];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>names = newNames;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>initializeData();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>names.forEach((n, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (oldNames[i] &amp;&amp; oldData[oldNames[i]]) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>studentData[n] = oldData[oldNames[i]];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>lines = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>selected = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>buildStudentButtons();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>refreshNameEditor();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>redraw();</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== CANVAS SETUP ========== */</p>
+<p class="p1">const canvas = document.getElementById("canvas");</p>
+<p class="p1">const ctx = canvas.getContext("2d");</p>
+<p class="p1">canvas.width = canvas.offsetWidth;</p>
+<p class="p1">canvas.height = canvas.offsetHeight;</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== DRAW FUNCTIONS ========== */</p>
+<p class="p1">function drawSeats() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ctx.clearRect(0, 0, canvas.width, canvas.height);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const cx = canvas.width/2;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const cy = canvas.height/2;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const radius = Math.min(cx, cy) - 70;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>students = names.map((name, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const angle = (2*Math.PI/names.length)*i - Math.PI/2;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return { name, x: cx + radius*Math.cos(angle), y: cy + radius*Math.sin(angle) };</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>ctx.font = "14px Arial";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ctx.textAlign = "center";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>students.forEach(s =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.arc(s.x, s.y, 22, 0, Math.PI*2);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.fillStyle = "#cce0ff";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.fill();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.strokeStyle = "#3366cc";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.stroke();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.fillStyle = "#000";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.fillText(s.name, s.x, s.y - 30);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (selected === s.name) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.font = "12px Arial";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillText(formatRubric(studentData[s.name]), s.x, s.y + 40);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function drawConnections() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>lines.forEach(l =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const a = students.find(s =&gt; s.name === l.from);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const b = students.find(s =&gt; s.name === l.to);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!a || !b) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.moveTo(a.x, a.y);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.lineTo(b.x, b.y);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.strokeStyle = "rgba(0,0,0,0.6)";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.lineWidth = 2;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function formatRubric(obj) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return `SU:${obj.SU} BO:${obj.BO} OI:${obj.OI} DG:${obj.DG} | DR:${obj.DR} DM:${obj.DM} SL:${obj.SL} OT:${obj.OT}`;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function redraw() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>drawSeats();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>drawConnections();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== STUDENT BUTTONS ========== */</p>
+<p class="p1">function buildStudentButtons() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const container = document.getElementById("students");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>container.innerHTML = "";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>names.forEach(name =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const btn = document.createElement("div");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.className = "student";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.textContent = name;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const all = document.querySelectorAll(".student");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!selected) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>selected = name;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.classList.add("active");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (selected === name) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>selected = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.classList.remove("active");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lines.push({ from: selected, to: name });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>selected = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>all.forEach(b =&gt; b.classList.remove("active"));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>redraw();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.appendChild(btn);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== RUBRIC BUTTONS ========== */</p>
+<p class="p1">document.querySelectorAll(".rubric-btn").forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>btn.onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!selected) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert("Select a student first.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>studentData[selected][btn.dataset.code] += 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>redraw();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== RESET BUTTON ========== */</p>
+<p class="p1">document.getElementById("reset").onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>initializeData();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>lines = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>selected = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".student").forEach(b =&gt; b.classList.remove("active"));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>redraw();</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== PRINT SUMMARY ========== */</p>
+<p class="p1">document.getElementById("printSummary").onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let summary = "Harkness Discussion Summary\n\n";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>summary += "Timestamp: " + new Date().toLocaleString() + "\n\n";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>names.forEach(name =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const r = studentData[name];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>summary += `${name}\n`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>summary += `<span class="Apple-converted-space">  </span>SU: ${r.SU}<span class="Apple-converted-space">  </span>BO: ${r.BO}<span class="Apple-converted-space">  </span>OI: ${r.OI}<span class="Apple-converted-space">  </span>DG: ${r.DG}\n`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>summary += `<span class="Apple-converted-space">  </span>DR: ${r.DR}<span class="Apple-converted-space">  </span>DM: ${r.DM}<span class="Apple-converted-space">  </span>SL: ${r.SL}<span class="Apple-converted-space">  </span>OT: ${r.OT}\n\n`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>summary += `Total interaction lines: ${lines.length}\n`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const printWindow = window.open("", "PRINT", "width=800,height=600");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>printWindow.document.write("&lt;pre&gt;" + summary + "&lt;/pre&gt;");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>printWindow.document.close();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>printWindow.focus();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>printWindow.print();</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">/* ========== INITIALIZE EVERYTHING ========== */</p>
+<p class="p1">initializeData();</p>
+<p class="p1">refreshNameEditor();</p>
+<p class="p1">buildStudentButtons();</p>
+<p class="p1">drawSeats();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
