@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Harkness Tracker</title>
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#ffffff; --ink:#1f2a2e; --muted:#66737a; --line:#ddd6cc;
+  --accent:#1f6f6b; --accent-ink:#fff; --accent-soft:#d9ecea;
+  --pos:#2e7d4f; --pos-soft:#dcefe3; --neg:#b4453a; --neg-soft:#f6dfdb;
+  --seat:#eef4f3; --seat-ink:#1f2a2e; --speaking:#f2b84b; --rec:#c8382c;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#151b1d; --panel:#1e2629; --ink:#e8eeee; --muted:#9aa8ad; --line:#334044;
+    --accent:#4fb3ab; --accent-ink:#0f1a1a; --accent-soft:#21393a;
+    --pos:#6cc893; --pos-soft:#1f3a2b; --neg:#ec8b80; --neg-soft:#40261f;
+    --seat:#263236; --seat-ink:#e8eeee; --speaking:#e0a83a; --rec:#ef5a4c;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+header.app{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header.app h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+header.app .sub{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.tabs{margin-left:auto;display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+nav.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:550}
+nav.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical}
+.btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:550}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--neg)}
+.btn.small{padding:5px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--line)}
+
+/* live layout */
+.live{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.live{grid-template-columns:1fr}}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+.rec.on{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.timer{font-variant-numeric:tabular-nums;font-weight:650;font-size:20px;margin-left:auto}
+#table{width:100%;aspect-ratio:1/1;max-height:70vh;display:block;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.seat circle{fill:var(--seat);stroke:var(--line);stroke-width:2;cursor:pointer;transition:fill .15s}
+.seat text{fill:var(--seat-ink);font-size:15px;font-weight:600;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.seat .count{font-size:12px;font-weight:500;fill:var(--muted)}
+.seat.speaking circle{fill:var(--speaking);stroke:var(--speaking)}
+.seat.selected circle{stroke:var(--accent);stroke-width:4}
+.tableTop{fill:var(--bg);stroke:var(--line)}
+.edge{stroke:var(--accent);stroke-linecap:round;opacity:.55}
+.rubric{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.rubric button{border:1px solid var(--line);border-radius:8px;padding:8px 4px;cursor:pointer;font-weight:650;font-size:14px;line-height:1.15}
+.rubric button small{display:block;font-weight:450;font-size:11px;color:var(--muted)}
+.rubric .pos{background:var(--pos-soft)}
+.rubric .neg{background:var(--neg-soft)}
+.rubric button:active{transform:scale(.97)}
+.feed{height:62vh;overflow:auto;padding-right:4px}
+@media (max-width:900px){.feed{height:auto;max-height:50vh}}
+.turn{padding:8px 10px;border-radius:9px;margin-bottom:6px;background:var(--bg)}
+.turn .who{font-weight:650;font-size:14px}
+.turn .t{font-size:12px;color:var(--muted);margin-left:6px}
+.turn .codes{float:right}
+.turn .text{margin-top:2px}
+.turn .text:empty::before{content:"(no words captured yet)";color:var(--muted);font-style:italic;font-size:14px}
+.interim{color:var(--muted);font-style:italic}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:3px}
+.code.pos{background:var(--pos-soft);color:var(--pos)}
+.code.neg{background:var(--neg-soft);color:var(--neg)}
+.notice{padding:10px 12px;border-radius:9px;background:var(--accent-soft);font-size:14px;margin-bottom:12px}
+
+/* review */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.bars .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars .track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bars .fill{height:100%;background:var(--accent);border-radius:6px}
+.fb{break-inside:avoid;page-break-inside:avoid;margin-bottom:16px}
+.fb h3{margin-top:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.fb .kv{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:8px}
+.fb blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.fb ul{margin:4px 0 8px 18px;padding:0}
+.fb textarea{min-height:60px}
+.tx .turn select{width:auto;padding:2px 6px;font-size:13px;margin-left:4px}
+.tx .turn [contenteditable]{outline:none;border-radius:4px}
+.tx .turn [contenteditable]:focus{background:var(--panel)}
+.history li{margin:6px 0}
+@media (max-width:620px){
+  header.app{flex-wrap:wrap;gap:6px 12px}
+  header.app .sub{flex:1;min-width:0}
+  nav.tabs{margin-left:0;width:100%}
+  nav.tabs button{flex:1}
+  .timer{font-size:17px}
+}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;margin:3px;background:var(--bg);font-size:14px}
+
+@media print{
+  header.app,nav,.noprint,.controls{display:none!important}
+  body{background:#fff;color:#000}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid #bbb}
+  .view{display:none!important}
+  .view.printing{display:block!important}
+  .fb{page-break-after:always}
+  .fb textarea{border:0;padding:0;resize:none}
+  .print-only{display:block!important}
+}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Harkness Tracker</h1>
+  <span class="sub" id="subtitle"></span>
+  <nav class="tabs" id="tabs">
+    <button data-v="setup">Set up</button>
+    <button data-v="live">Discussion</button>
+    <button data-v="review">Feedback</button>
+  </nav>
+</header>
+
+<main>
+<!-- SETUP -->
+<section class="view" id="v-setup">
+  <div class="grid2">
+    <div class="card">
+      <h2>New Harkness discussion</h2>
+      <label for="sClass">Class</label>
+      <input type="text" id="sClass" placeholder="e.g. Grade 8 English, Block C">
+      <label for="sTopic">Text or guiding question</label>
+      <input type="text" id="sTopic" placeholder="e.g. The House on Mango Street, ch. 1–10: what does Esperanza want?">
+      <label for="sNames">Students, in seating order around the table (one per line)</label>
+      <textarea id="sNames" rows="10" placeholder="Ava&#10;Leo&#10;Maya"></textarea>
+      <div class="row" style="margin-top:6px">
+        <label class="hint" style="margin:0"><input type="checkbox" id="sSave" checked> Save this class list for next time</label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="startBtn">Start discussion</button>
+        <button class="btn" id="demoBtn">Try with a sample class</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Saved classes</h2>
+      <div id="rosters" class="hint">No saved classes yet.</div>
+      <h2 style="margin-top:20px">Past discussions</h2>
+      <ul id="history" class="history hint" style="padding-left:18px">No discussions yet.</ul>
+      <h3>How it works</h3>
+      <ol class="hint" style="padding-left:18px;margin:0">
+        <li>Press <b>Record</b>. Tap a student's seat whenever they start speaking.</li>
+        <li>The app types what it hears and tags each line to that student, and draws the talk map.</li>
+        <li>With a student highlighted, tap a rubric code to mark it.</li>
+        <li>Open <b>Feedback</b> for each student's card. Print, save as PDF, or copy.</li>
+      </ol>
+      <p class="hint">Privacy: audio is never saved. Only the typed transcript and your marks are kept, and only on this device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE -->
+<section class="view" id="v-live">
+  <div id="speechNotice" class="notice" hidden></div>
+  <div class="live">
+    <div class="card">
+      <div class="controls">
+        <button class="btn rec" id="recBtn">● Record</button>
+        <button class="btn small" id="silenceBtn" title="Nobody is speaking (pause tagging)">Pause speaker</button>
+        <button class="btn small" id="undoBtn">Undo</button>
+        <button class="btn small" id="endBtn">End discussion</button>
+        <span class="timer" id="timer">0:00</span>
+      </div>
+      <svg id="table" viewBox="0 0 600 600" aria-label="Seating circle"></svg>
+      <div class="hint" id="selHint">Tap a seat when a student starts speaking.</div>
+      <div class="rubric" id="rubric"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Live transcript</h2>
+        <span class="pill" id="micState">Mic off</span>
+      </div>
+      <div class="feed" id="feed" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="noteIn" placeholder="Type a note or quote for the current speaker, then Enter" style="flex:1">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEW -->
+<section class="view" id="v-review">
+  <div class="row noprint" style="margin-bottom:12px">
+    <button class="btn primary" id="printAll">Print / save all cards as PDF</button>
+    <button class="btn" id="printClass">Print class summary</button>
+    <button class="btn" id="copyAll">Copy all feedback</button>
+    <button class="btn" id="dlTx">Download transcript</button>
+    <button class="btn" id="dlJson">Back up this discussion</button>
+  </div>
+  <div id="classSummary" class="card" style="margin-bottom:16px"></div>
+  <h2 class="noprint">Student feedback cards</h2>
+  <p class="hint noprint">Each card is filled in from the discussion. Add your own comment, then print or copy. Each printed card goes on its own page, so you can hand them out.</p>
+  <div id="cards"></div>
+  <div class="card noprint tx" style="margin-top:16px">
+    <h2>Full transcript</h2>
+    <p class="hint">Fix any line that went to the wrong student with the name menu. Click text to correct it.</p>
+    <div id="txEdit"></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= Rubric (from the original tracker) ================= */
+const CODES = [
+  {c:"SU", label:"Speaks up",       pos:true,  tip:"contributed to the discussion"},
+  {c:"BO", label:"Builds on",       pos:true,  tip:"built on a classmate's idea"},
+  {c:"OI", label:"Original idea",   pos:true,  tip:"brought in a new idea"},
+  {c:"DG", label:"Disagrees well",  pos:true,  tip:"respectfully challenged an idea"},
+  {c:"DR", label:"Disrespectful",   pos:false, tip:"was disrespectful"},
+  {c:"DM", label:"Dominating",      pos:false, tip:"dominated the conversation"},
+  {c:"SL", label:"Disengaged",      pos:false, tip:"seemed disengaged"},
+  {c:"OT", label:"Off topic",       pos:false, tip:"went off topic"},
+];
+const CODE = Object.fromEntries(CODES.map(x=>[x.c,x]));
+
+/* ================= Storage (all local, wrapped for private mode) ================= */
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+};
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = ms => { const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const $ = id => document.getElementById(id);
+
+/* ================= State ================= */
+let S = null;          // current session
+let undoStack = [];
+let selected = null;   // student id highlighted for rubric marks
+let clock = null;
+
+function newSession(cls, topic, names){
+  return {
+    id: uid(), cls, topic, date: new Date().toISOString(),
+    students: names.map(n=>({id:uid(), name:n})),
+    turns: [],          // {id, sid|null, start, end, text, codes:[]}
+    comments: {},       // sid -> teacher comment
+    startedAt: null, elapsed: 0, running:false, ended:false,
+  };
+}
+function save(){
+  if(!S) return;
+  store.set("hk.current", S.id);
+  const all = store.get("hk.sessions", {});
+  all[S.id] = S; store.set("hk.sessions", all);
+}
+function now(){ return S.elapsed + (S.running ? Date.now()-S.startedAt : 0); }
+function stu(id){ return S.students.find(s=>s.id===id); }
+function nameOf(id){ return id ? (stu(id)?.name ?? "?") : "Unassigned"; }
+function curTurn(){ return S.turns[S.turns.length-1]; }
+
+/* ================= Views ================= */
+function show(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on", x.id==="v-"+v));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  if(v==="setup") renderSetup();
+  if(v==="live") renderLive();
+  if(v==="review") renderReview();
+  store.set("hk.view", v);
+}
+$("tabs").addEventListener("click", e=>{
+  const v=e.target.dataset?.v; if(!v) return;
+  if((v==="live"||v==="review") && !S){ alert("Start a discussion first."); return; }
+  show(v);
+});
+function setSubtitle(){
+  $("subtitle").textContent = S ? [S.cls, S.topic].filter(Boolean).join(" · ") : "";
+}
+
+/* ================= Setup ================= */
+function renderSetup(){
+  const rosters = store.get("hk.rosters", {});
+  const keys = Object.keys(rosters);
+  $("rosters").innerHTML = keys.length ? keys.map(k=>
+    `<span class="chip"><a href="#" data-load="${esc(k)}">${esc(k)}</a> <span class="muted">(${rosters[k].length})</span>
+     <a href="#" data-del="${esc(k)}" title="Remove" class="muted">✕</a></span>`).join("") : "No saved classes yet.";
+  const all = Object.values(store.get("hk.sessions", {})).sort((a,b)=>b.date.localeCompare(a.date));
+  $("history").innerHTML = all.length ? all.slice(0,15).map(s=>
+    `<li><a href="#" data-open="${s.id}">${esc(s.cls||"Untitled class")}</a> · ${new Date(s.date).toLocaleDateString()} ·
+     ${s.turns.length} turns <a href="#" class="muted" data-rm="${s.id}" title="Delete">✕</a></li>`).join("") : "No discussions yet.";
+}
+$("rosters").addEventListener("click", e=>{
+  const r = store.get("hk.rosters", {});
+  if(e.target.dataset.load){ e.preventDefault(); $("sClass").value=e.target.dataset.load; $("sNames").value=r[e.target.dataset.load].join("\n"); }
+  if(e.target.dataset.del){ e.preventDefault(); if(confirm("Remove this saved class list?")){ delete r[e.target.dataset.del]; store.set("hk.rosters", r); renderSetup(); } }
+});
+$("history").addEventListener("click", e=>{
+  const all = store.get("hk.sessions", {});
+  if(e.target.dataset.open){ e.preventDefault(); S = all[e.target.dataset.open]; S.running=false; setSubtitle(); show(S.ended?"review":"live"); }
+  if(e.target.dataset.rm){ e.preventDefault(); if(confirm("Delete this discussion and its transcript from this device?")){ delete all[e.target.dataset.rm]; store.set("hk.sessions", all); if(S&&S.id===e.target.dataset.rm) S=null; renderSetup(); } }
+});
+function begin(cls, topic, names){
+  if(names.length<2){ alert("Add at least two students."); return; }
+  stopMic();
+  S = newSession(cls, topic, names); undoStack=[]; selected=null;
+  save(); setSubtitle(); show("live");
+}
+$("startBtn").onclick = ()=>{
+  const names = $("sNames").value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+  const cls = $("sClass").value.trim();
+  if($("sSave").checked && cls && names.length){ const r=store.get("hk.rosters",{}); r[cls]=names; store.set("hk.rosters", r); }
+  begin(cls, $("sTopic").value.trim(), names);
+};
+$("demoBtn").onclick = ()=> loadDemo();
+
+/* ================= Live: seating circle ================= */
+function seatPos(i,n){
+  const a = (2*Math.PI/n)*i - Math.PI/2, R = 235;
+  return {x:300+R*Math.cos(a), y:300+R*Math.sin(a)};
+}
+function edges(){
+  const m = {};
+  let prev = null;
+  for(const t of S.turns){
+    if(!t.sid){ continue; }
+    if(prev && prev!==t.sid){ const k=[prev,t.sid].sort().join("|"); m[k]=(m[k]||0)+1; }
+    prev = t.sid;
+  }
+  return m;
+}
+function talkCounts(){
+  const c = {}; S.students.forEach(s=>c[s.id]=0);
+  S.turns.forEach(t=>{ if(t.sid) c[t.sid]++; });
+  return c;
+}
+function drawTable(svg = $("table")){
+  const n = S.students.length;
+  const pos = {}; S.students.forEach((s,i)=>pos[s.id]=seatPos(i,n));
+  const r = Math.max(30, Math.min(52, 600/n*0.32));
+  const speaking = (S.running && curTurn() && curTurn().end==null) ? curTurn().sid : null;
+  const counts = talkCounts();
+  let h = `<ellipse class="tableTop" cx="300" cy="300" rx="${235-r-14}" ry="${235-r-14}" stroke-width="2"/>`;
+  for(const [k,v] of Object.entries(edges())){
+    const [a,b]=k.split("|"); if(!pos[a]||!pos[b]) continue;
+    h += `<line class="edge" x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}" stroke-width="${Math.min(10,1.5+v*1.5)}"/>`;
+  }
+  S.students.forEach(s=>{
+    const p=pos[s.id], cls=["seat", s.id===speaking?"speaking":"", s.id===selected?"selected":""].join(" ");
+    const label = s.name.length>9 ? s.name.slice(0,8)+"…" : s.name;
+    h += `<g class="${cls}" data-sid="${s.id}"><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
+      <text x="${p.x}" y="${p.y-6}">${esc(label)}</text>
+      <text class="count" x="${p.x}" y="${p.y+12}">${counts[s.id]} turn${counts[s.id]===1?"":"s"}</text></g>`;
+  });
+  svg.innerHTML = h;
+}
+$("table").addEventListener("pointerdown", e=>{
+  const g = e.target.closest(".seat"); if(!g) return;
+  e.preventDefault();
+  tapSeat(g.dataset.sid);
+});
+function tapSeat(sid){
+  selected = sid;
+  const t = curTurn();
+  if(S.running){
+    if(!(t && t.sid===sid && t.end==null)){
+      closeTurn();
+      pushUndo();
+      S.turns.push({id:uid(), sid, start:now(), end:null, text:"", codes:[]});
+    }
+  }
+  $("selHint").innerHTML = `<b>${esc(nameOf(sid))}</b> selected. Tap a rubric code to mark it${S.running?"":", or press Record to start"}.`;
+  save(); drawTable(); renderFeed();
+}
+function closeTurn(){
+  const t = curTurn(); if(t && t.end==null) t.end = now();
+}
+function pushUndo(){ undoStack.push(JSON.stringify(S.turns)); if(undoStack.length>50) undoStack.shift(); }
+$("undoBtn").onclick = ()=>{ if(!undoStack.length) return; S.turns = JSON.parse(undoStack.pop()); save(); drawTable(); renderFeed(); };
+$("silenceBtn").onclick = ()=>{ closeTurn(); selected=null; save(); drawTable(); renderFeed(); $("selHint").textContent="Speaker paused. Tap a seat when someone starts speaking."; };
+
+/* rubric */
+$("rubric").innerHTML = CODES.map(x=>`<button class="${x.pos?"pos":"neg"}" data-c="${x.c}">${x.c}<small>${x.label}</small></button>`).join("");
+$("rubric").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(!selected){ $("selHint").innerHTML = "<b>Tap a student's seat first</b>, then the rubric code."; return; }
+  pushUndo();
+  let t = [...S.turns].reverse().find(t=>t.sid===selected);
+  if(!t){ t={id:uid(), sid:selected, start:now(), end:now(), text:"", codes:[]}; S.turns.push(t); }
+  t.codes.push(b.dataset.c);
+  save(); renderFeed();
+  b.animate([{transform:"scale(.94)"},{transform:"scale(1)"}],{duration:160});
+});
+
+/* ================= Timer ================= */
+function tick(){ $("timer").textContent = fmt(now()); }
+function startClock(){ if(!S.running){ S.startedAt=Date.now(); S.running=true; } clearInterval(clock); clock=setInterval(tick,500); }
+function pauseClock(){ if(S.running){ S.elapsed += Date.now()-S.startedAt; S.running=false; } clearInterval(clock); tick(); }
+
+/* ================= Speech recognition ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micWanted = false, interim = "";
+function speechNotice(msg){ const n=$("speechNotice"); n.hidden=!msg; n.innerHTML=msg||""; }
+function startMic(){
+  if(!SR){ speechNotice("This browser can't turn speech into text, so the app will run without a live transcript. Tapping seats, rubric marks and typed notes all still work. For voice, use <b>Safari</b> on an iPad or Mac, or Chrome outside mainland China."); return; }
+  micWanted = true;
+  if(rec) return;
+  rec = new SR();
+  rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+  rec.onresult = ev=>{
+    interim = "";
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const r = ev.results[i];
+      if(r.isFinal) addSpeech(r[0].transcript);
+      else interim += r[0].transcript;
+    }
+    renderInterim();
+  };
+  rec.onerror = ev=>{
+    if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ micWanted=false; speechNotice("Microphone access was blocked. Allow the microphone for this page in your browser settings, then press Record again. Tapping seats still works without it."); }
+    else if(ev.error==="network"){ speechNotice("Voice typing can't reach its speech service. In mainland China, Chrome's voice typing needs Google, which is blocked. Try <b>Safari</b> on an iPad or Mac. Tapping seats and typed notes still work."); micWanted=false; }
+  };
+  rec.onend = ()=>{ rec=null; if(micWanted && S && S.running) setTimeout(startMic, 250); else setMicState(); };
+  try{ rec.start(); }catch(e){}
+  setMicState();
+}
+function stopMic(){ micWanted=false; if(rec){ try{rec.stop();}catch(e){} } rec=null; interim=""; setMicState(); }
+function setMicState(){ $("micState").textContent = micWanted ? "Listening…" : (SR ? "Mic off" : "No voice in this browser"); }
+function addSpeech(text){
+  text = text.trim(); if(!text) return;
+  let t = curTurn();
+  if(!t || t.end!=null){ t = {id:uid(), sid:null, start:now(), end:null, text:"", codes:[]}; S.turns.push(t); }
+  t.text = (t.text ? t.text+" " : "") + text;
+  save(); renderFeed();
+}
+
+$("recBtn").onclick = ()=>{
+  if(S.ended){ if(!confirm("This discussion was ended. Continue recording it?")) return; S.ended=false; }
+  if(S.running){ pauseClock(); closeTurn(); stopMic(); }
+  else { startClock(); startMic(); if(selected) tapSeat(selected); }
+  setRecBtn(); save(); drawTable(); renderFeed();
+};
+function setRecBtn(){ const b=$("recBtn"); b.classList.toggle("on",S.running); b.textContent = S.running ? "❚❚ Pause" : (S.turns.length ? "● Resume" : "● Record"); }
+$("endBtn").onclick = ()=>{
+  if(S.running){ pauseClock(); closeTurn(); stopMic(); }
+  S.ended = true; save(); show("review");
+};
+$("noteIn").addEventListener("keydown", e=>{
+  if(e.key!=="Enter") return;
+  const v = e.target.value.trim(); if(!v) return;
+  pushUndo();
+  let t = selected ? [...S.turns].reverse().find(t=>t.sid===selected) : curTurn();
+  if(!t){ t={id:uid(), sid:selected, start:now(), end:now(), text:"", codes:[]}; S.turns.push(t); }
+  t.text = (t.text?t.text+" ":"") + v;
+  e.target.value=""; save(); renderFeed();
+});
+
+/* ================= Feed ================= */
+function codeTags(codes){ return codes.map(c=>`<span class="code ${CODE[c].pos?"pos":"neg"}">${c}</span>`).join(""); }
+function renderFeed(){
+  const f = $("feed");
+  const atBottom = f.scrollTop + f.clientHeight >= f.scrollHeight - 30;
+  f.innerHTML = S.turns.length ? S.turns.map(t=>
+    `<div class="turn"><span class="codes">${codeTags(t.codes)}</span><span class="who">${esc(nameOf(t.sid))}</span><span class="t">${fmt(t.start)}</span>
+     <div class="text">${esc(t.text)}</div></div>`).join("") + `<div class="interim" id="interim"></div>`
+    : `<p class="hint">Press <b>Record</b>, then tap a seat when a student starts speaking. Words will appear here tagged to that student.</p><div class="interim" id="interim"></div>`;
+  renderInterim();
+  if(atBottom) f.scrollTop = f.scrollHeight;
+}
+function renderInterim(){ const i=$("interim"); if(i) i.textContent = interim; }
+function renderLive(){
+  if(!S) return;
+  drawTable(); renderFeed(); setRecBtn(); tick(); setMicState();
+  if(S.running) startClock();
+  if(!SR) speechNotice("This browser can't turn speech into text, so the app will run without a live transcript. Tapping seats, rubric marks and typed notes all still work. For voice, use <b>Safari</b> on an iPad or Mac, or Chrome outside mainland China.");
+}
+
+/* ================= Analysis ================= */
+function analyse(){
+  const total = S.elapsed || (S.turns.length ? Math.max(...S.turns.map(t=>t.end??t.start)) : 0);
+  const per = {};
+  S.students.forEach(s=>per[s.id]={turns:0, ms:0, words:0, codes:{}, builtOn:{}, longest:[], firstAt:null});
+  let prev = null;
+  for(const t of S.turns){
+    if(!t.sid || !per[t.sid]){ prev = t.sid || prev; continue; }
+    const p = per[t.sid];
+    if(t.text || t.end==null || (t.end - t.start) > 1500 || !t.codes.length) p.turns++;
+    p.ms += Math.max(0,(t.end ?? total) - t.start);
+    const w = t.text ? t.text.split(/\s+/).filter(Boolean).length : 0;
+    p.words += w;
+    if(p.firstAt==null) p.firstAt = t.start;
+    t.codes.forEach(c=>p.codes[c]=(p.codes[c]||0)+1);
+    if(prev && prev!==t.sid) p.builtOn[prev]=(p.builtOn[prev]||0)+1;
+    if(w>=6) p.longest.push(t.text);
+    prev = t.sid;
+  }
+  Object.values(per).forEach(p=>p.longest.sort((a,b)=>b.length-a.length));
+  const spoke = S.students.filter(s=>per[s.id].turns>0).length;
+  const totalTurns = Object.values(per).reduce((a,p)=>a+p.turns,0);
+  const totalMs = Object.values(per).reduce((a,p)=>a+p.ms,0);
+  return {total, per, spoke, totalTurns, totalMs};
+}
+function trim(q, n=220){ return q.length>n ? q.slice(0,n).replace(/\s\S*$/,"")+"…" : q; }
+
+function feedbackFor(s, A){
+  const p = A.per[s.id], n = S.students.length;
+  const share = A.totalTurns ? p.turns/A.totalTurns : 0, fair = 1/n;
+  const glows = [], grows = [];
+  CODES.filter(c=>c.pos && p.codes[c.c]).forEach(c=>glows.push(`You ${c.tip}${p.codes[c.c]>1?` (${p.codes[c.c]} times)`:""}.`));
+  const bo = Object.keys(p.builtOn);
+  if(bo.length>=2) glows.push(`You responded to ${bo.length} different classmates, which keeps the discussion connected.`);
+  if(p.turns===0) grows.push("Aim to speak at least once next time. A question to a classmate is a great way in.");
+  else if(share > fair*2.2 && n>3) grows.push("You spoke a lot. Next time, try inviting a quieter classmate in before adding your next point.");
+  else if(share < fair*0.5 && n>3) grows.push("Try to add your voice a little more often. Even building on someone else's point counts.");
+  CODES.filter(c=>!c.pos && p.codes[c.c]).forEach(c=>grows.push(`Noted: ${c.label.toLowerCase()}${p.codes[c.c]>1?` (${p.codes[c.c]} times)`:""}.`));
+  if(p.turns>0 && !p.codes.BO && !bo.length) grows.push("Try naming a classmate and building on their idea (“I want to add to what … said”).");
+  if(p.turns>0 && !p.codes.DG && glows.length) grows.push("Push yourself to respectfully question an idea, with evidence from the text.");
+  if(!glows.length && p.turns>0) glows.push("You contributed to the discussion.");
+  return {glows, grows, share};
+}
+
+/* ================= Review ================= */
+function renderReview(){
+  if(!S) return;
+  const A = analyse();
+  const avgTurns = A.spoke ? (A.totalTurns/A.spoke).toFixed(1) : 0;
+  const silent = S.students.filter(s=>A.per[s.id].turns===0).map(s=>s.name);
+  const maxT = Math.max(1,...S.students.map(s=>A.per[s.id].turns));
+  const pairs = Object.entries(edges()).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([k,v])=>k.split("|").map(nameOf).join(" ↔ ")+` (${v})`);
+  $("classSummary").innerHTML = `
+    <div class="print-only"><h2>Harkness discussion: class summary</h2></div>
+    <h2>${esc(S.cls||"Harkness discussion")} <span class="muted" style="font-weight:400">· ${new Date(S.date).toLocaleDateString()}</span></h2>
+    ${S.topic?`<p class="muted" style="margin-top:-6px">${esc(S.topic)}</p>`:""}
+    <div class="stats">
+      <div class="stat"><b>${fmt(A.total)}</b><span>discussion length</span></div>
+      <div class="stat"><b>${A.totalTurns}</b><span>speaking turns</span></div>
+      <div class="stat"><b>${A.spoke}/${S.students.length}</b><span>students spoke</span></div>
+      <div class="stat"><b>${avgTurns}</b><span>turns per speaker</span></div>
+    </div>
+    <div class="grid2">
+      <div><h3>Share of speaking turns</h3><div class="bars">${S.students.map(s=>{
+        const t=A.per[s.id].turns; return `<div class="bar"><span>${esc(s.name)}</span><div class="track"><div class="fill" style="width:${t/maxT*100}%"></div></div><span class="muted">${t} · ${fmt(A.per[s.id].ms)}</span></div>`;}).join("")}</div></div>
+      <div><h3>Talk map</h3><svg id="miniMap" viewBox="0 0 600 600" style="width:100%;max-width:340px"></svg>
+        ${pairs.length?`<p class="hint">Most back-and-forth: ${pairs.map(esc).join(", ")}</p>`:""}
+        ${silent.length?`<p class="hint">Didn't speak yet: ${silent.map(esc).join(", ")}</p>`:""}
+      </div>
+    </div>`;
+  drawTable($("miniMap"));
+
+  $("cards").innerHTML = S.students.map(s=>{
+    const p = A.per[s.id], F = feedbackFor(s, A);
+    const quotes = p.longest.slice(0,2);
+    const built = Object.entries(p.builtOn).sort((a,b)=>b[1]-a[1]).map(([id])=>nameOf(id)).slice(0,3);
+    return `<div class="card fb" data-sid="${s.id}">
+      <div class="print-only hint">${esc(S.cls||"")} · Harkness discussion · ${new Date(S.date).toLocaleDateString()}${S.topic?" · "+esc(S.topic):""}</div>
+      <h3>${esc(s.name)} ${codeTags(Object.entries(p.codes).flatMap(([c,n])=>Array(n).fill(c)))}</h3>
+      <div class="kv"><span><b>${p.turns}</b> speaking turn${p.turns===1?"":"s"}</span><span><b>${fmt(p.ms)}</b> speaking time</span>${p.words?`<span><b>${p.words}</b> words</span>`:""}<span><b>${Math.round(F.share*100)}%</b> of class turns</span>${built.length?`<span>Responded to: ${built.map(esc).join(", ")}</span>`:""}</div>
+      ${quotes.length?`<div class="muted" style="font-size:13px">In your words:</div>${quotes.map(q=>`<blockquote>“${esc(trim(q))}”</blockquote>`).join("")}`:""}
+      <div class="grid2" style="gap:10px">
+        <div><b style="color:var(--pos)">What went well</b><ul>${F.glows.map(g=>`<li>${esc(g)}</li>`).join("")||"<li class='muted'>No marks yet.</li>"}</ul></div>
+        <div><b>Next time</b><ul>${F.grows.map(g=>`<li>${esc(g)}</li>`).join("")||"<li class='muted'>Keep it up.</li>"}</ul></div>
+      </div>
+      <label>Teacher comment</label>
+      <textarea data-comment="${s.id}" rows="2" placeholder="Add a personal note for ${esc(s.name)}">${esc(S.comments[s.id]||"")}</textarea>
+      <div class="row noprint" style="margin-top:8px"><button class="btn small" data-copy="${s.id}">Copy ${esc(s.name)}'s feedback</button><button class="btn small" data-print="${s.id}">Print this card</button></div>
+    </div>`;
+  }).join("");
+  renderTxEdit();
+}
+$("cards").addEventListener("input", e=>{ const id=e.target.dataset.comment; if(id){ S.comments[id]=e.target.value; save(); } });
+$("cards").addEventListener("click", e=>{
+  if(e.target.dataset.copy) copyText(cardText(stu(e.target.dataset.copy), analyse()), e.target);
+  if(e.target.dataset.print) printOnly(`.fb[data-sid="${e.target.dataset.print}"]`);
+});
+function cardText(s, A){
+  const p=A.per[s.id], F=feedbackFor(s,A);
+  const L=[`Harkness discussion feedback: ${s.name}`, [S.cls, new Date(S.date).toLocaleDateString(), S.topic].filter(Boolean).join(" · "), "",
+    `Speaking turns: ${p.turns} (${Math.round(F.share*100)}% of the class) · Speaking time: ${fmt(p.ms)}`];
+  if(p.longest.length){ L.push("", "In your words:"); p.longest.slice(0,2).forEach(q=>L.push(`  “${trim(q)}”`)); }
+  L.push("", "What went well:"); F.glows.forEach(g=>L.push("  • "+g));
+  if(F.grows.length){ L.push("", "Next time:"); F.grows.forEach(g=>L.push("  • "+g)); }
+  if(S.comments[s.id]) L.push("", "Teacher comment: "+S.comments[s.id]);
+  return L.join("\n");
+}
+function copyText(t, btn){
+  const done=()=>{ if(btn){ const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1400);} };
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done, ()=>fallbackCopy(t,done)); else fallbackCopy(t,done);
+}
+function fallbackCopy(t,done){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy");done();}catch(e){} a.remove(); }
+$("copyAll").onclick = e=>{ const A=analyse(); copyText(S.students.map(s=>cardText(s,A)).join("\n\n——————————\n\n"), e.target); };
+function printOnly(sel){
+  const v=$("v-review"); v.classList.add("printing");
+  const hide=[...v.querySelectorAll(".card")].filter(c=>sel && !c.matches(sel));
+  hide.forEach(c=>c.style.display="none");
+  setTimeout(()=>{ window.print(); hide.forEach(c=>c.style.display=""); v.classList.remove("printing"); }, 50);
+}
+$("printAll").onclick = ()=>printOnly(".fb");
+$("printClass").onclick = ()=>printOnly("#classSummary");
+function download(name, text, type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+const slug = ()=> (S.cls||"harkness").replace(/[^\w]+/g,"-").toLowerCase()+"-"+S.date.slice(0,10);
+$("dlTx").onclick = ()=> download(slug()+"-transcript.txt",
+  [`Harkness discussion: ${S.cls||""}`, S.topic||"", new Date(S.date).toLocaleString(), ""].concat(
+  S.turns.map(t=>`[${fmt(t.start)}] ${nameOf(t.sid)}${t.codes.length?" ("+t.codes.join(", ")+")":""}: ${t.text}`)).join("\n"), "text/plain");
+$("dlJson").onclick = ()=> download(slug()+".json", JSON.stringify(S,null,1), "application/json");
+
+function renderTxEdit(){
+  const opts = id => `<option value="">Unassigned</option>`+S.students.map(s=>`<option value="${s.id}" ${s.id===id?"selected":""}>${esc(s.name)}</option>`).join("");
+  $("txEdit").innerHTML = S.turns.length ? S.turns.map(t=>
+    `<div class="turn" data-tid="${t.id}"><span class="codes">${codeTags(t.codes)}</span><span class="t" style="margin:0 6px 0 0">${fmt(t.start)}</span><select data-reassign="${t.id}">${opts(t.sid)}</select>
+     <div class="text" contenteditable="true" data-edit="${t.id}">${esc(t.text)}</div></div>`).join("") : `<p class="hint">No transcript yet.</p>`;
+}
+$("txEdit").addEventListener("change", e=>{
+  const id=e.target.dataset.reassign; if(!id) return;
+  S.turns.find(t=>t.id===id).sid = e.target.value || null; save(); renderReview();
+});
+$("txEdit").addEventListener("focusout", e=>{
+  const id=e.target.dataset?.edit; if(!id) return;
+  const t=S.turns.find(t=>t.id===id); const v=e.target.innerText.trim();
+  if(t.text!==v){ t.text=v; save(); renderReview(); }
+});
+
+/* ================= Demo data ================= */
+function loadDemo(){
+  const names=["Ava","Leo","Maya","Ethan","Sofia","Noah","Liam","Emma"];
+  S = newSession("Sample class (demo)", "The House on Mango Street: what does the house mean to Esperanza?", names);
+  const id = n => S.students[names.indexOf(n)].id;
+  const script = [
+    ["Maya","I think the house is more than a building for Esperanza. It is proof of who her family is, and she is ashamed of it.",["SU","OI"]],
+    ["Leo","I want to add to what Maya said. When the nun points at the window and says you live there, it makes her feel like nothing.",["BO"]],
+    ["Ava","But is it really shame, or is it that she wants a place that is hers? She says she wants a house of her own, not a man's house.",["DG"]],
+    ["Maya","That's fair. Maybe it starts as shame and turns into wanting independence.",["BO"]],
+    ["Ethan","Can we look at the last vignette? She says she will come back for the ones who cannot leave.",["OI"]],
+    ["Sofia","Yes, so the house is also about the neighborhood, not just her.",["BO"]],
+    ["Leo","Right, and the three sisters tell her she will always be Mango Street.",[]],
+    ["Ava","I disagree a little with Sofia. I think she still wants to leave, she just feels guilty about it.",["DG"]],
+    ["Ethan","Ava, what makes you say guilty? Where do you see that in the text?",["BO"]],
+    ["Ava","When she says she doesn't want to belong, and then the sisters look at her like they know.",[]],
+    ["Leo","Also the window keeps coming back. Marin, Rafaela, they all look out of windows.",["OI"]],
+    ["Leo","And Sally too. The women are always stuck inside looking out.",["DM"]],
+    ["Emma","So maybe the house is a trap for women, and that's why she wants her own.",["SU","BO"]],
+  ];
+  let t = 0;
+  script.forEach(([n,text,codes])=>{ const d = 8000+text.length*180; S.turns.push({id:uid(), sid:id(n), start:t, end:t+d, text, codes}); t += d+1500; });
+  S.elapsed = t; S.ended = true;
+  S.comments[id("Emma")] = "Great insight to finish with. I'd love to hear you earlier next time!";
+  save(); setSubtitle(); show("review");
+}
+
+/* ================= Boot ================= */
+(function boot(){
+  const all = store.get("hk.sessions", {}), cur = store.get("hk.current", null);
+  if(cur && all[cur]){ S = all[cur]; if(S.running){ S.elapsed += 0; S.running=false; } }
+  setSubtitle();
+  const v = store.get("hk.view","setup");
+  show(S ? v : "setup");
+})();
+window.addEventListener("beforeunload", ()=>{ if(S && S.running){ pauseClock(); closeTurn(); save(); } });
+</script>
+</body>
+</html>
