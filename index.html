@@ -14,13 +14,22 @@
   --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#151b1d; --panel:#1e2629; --ink:#e8eeee; --muted:#9aa8ad; --line:#334044;
     --accent:#4fb3ab; --accent-ink:#0f1a1a; --accent-soft:#21393a;
     --pos:#6cc893; --pos-soft:#1f3a2b; --neg:#ec8b80; --neg-soft:#40261f;
     --seat:#263236; --seat-ink:#e8eeee; --speaking:#e0a83a; --rec:#ef5a4c;
     --shadow:none;
+    color-scheme:dark;
   }
+}
+:root[data-theme="dark"]{
+    --bg:#151b1d; --panel:#1e2629; --ink:#e8eeee; --muted:#9aa8ad; --line:#334044;
+    --accent:#4fb3ab; --accent-ink:#0f1a1a; --accent-soft:#21393a;
+    --pos:#6cc893; --pos-soft:#1f3a2b; --neg:#ec8b80; --neg-soft:#40261f;
+    --seat:#263236; --seat-ink:#e8eeee; --speaking:#e0a83a; --rec:#ef5a4c;
+    --shadow:none;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -126,6 +135,7 @@ textarea{resize:vertical}
   .print-only{display:block!important}
 }
 .print-only{display:none}
+.hosted .printbtn{display:none}
 </style>
 </head>
 <body>
@@ -140,6 +150,7 @@ textarea{resize:vertical}
 </header>
 
 <main>
+<div id="flash" class="notice noprint" hidden></div>
 <!-- SETUP -->
 <section class="view" id="v-setup">
   <div class="grid2">
@@ -208,8 +219,8 @@ textarea{resize:vertical}
 <!-- REVIEW -->
 <section class="view" id="v-review">
   <div class="row noprint" style="margin-bottom:12px">
-    <button class="btn primary" id="printAll">Print / save all cards as PDF</button>
-    <button class="btn" id="printClass">Print class summary</button>
+    <button class="btn primary printbtn" id="printAll">Print / save all cards as PDF</button>
+    <button class="btn printbtn" id="printClass">Print class summary</button>
     <button class="btn" id="copyAll">Copy all feedback</button>
     <button class="btn" id="dlTx">Download transcript</button>
     <button class="btn" id="dlJson">Back up this discussion</button>
@@ -250,6 +261,24 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const fmt = ms => { const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
 const $ = id => document.getElementById(id);
 
+/* small in-page helpers (no browser pop-ups) */
+let flashT;
+function flash(msg){ const f=$("flash"); f.textContent=msg; f.hidden=false; clearTimeout(flashT); flashT=setTimeout(()=>f.hidden=true,4000); window.scrollTo({top:0,behavior:"smooth"}); }
+function twice(el){
+  if(el.dataset.armed){ return true; }
+  const o=el.textContent; el.dataset.armed="1"; el.textContent="tap again to delete";
+  setTimeout(()=>{ delete el.dataset.armed; el.textContent=o; },3000); return false;
+}
+/* Inside a claude.ai page, use its dictation and downloads; elsewhere the browser's own. */
+const HOST = window.claude && window.claude.use ? window.claude : null;
+let dict=null, dl=null;
+if(HOST){
+  HOST.use("dictation").then(d=>{ dict=d; if(d){ d.onFinal(({text})=>{ if(S) addSpeech(text); }); d.onPartial(({text})=>{ interim=text; renderInterim(); });
+    d.onState(({state})=>{ if(state==="idle"){ micWanted=false; interim=""; renderInterim(); } setMicState(); }); } }).catch(()=>{});
+  HOST.use("downloads").then(d=>dl=d).catch(()=>{});
+  document.documentElement.classList.add("hosted");
+}
+
 /* ================= State ================= */
 let S = null;          // current session
 let undoStack = [];
@@ -287,7 +316,7 @@ function show(v){
 }
 $("tabs").addEventListener("click", e=>{
   const v=e.target.dataset?.v; if(!v) return;
-  if((v==="live"||v==="review") && !S){ alert("Start a discussion first."); return; }
+  if((v==="live"||v==="review") && !S){ flash("Start a discussion first, or try the sample class."); return; }
   show(v);
 });
 function setSubtitle(){
@@ -309,15 +338,15 @@ function renderSetup(){
 $("rosters").addEventListener("click", e=>{
   const r = store.get("hk.rosters", {});
   if(e.target.dataset.load){ e.preventDefault(); $("sClass").value=e.target.dataset.load; $("sNames").value=r[e.target.dataset.load].join("\n"); }
-  if(e.target.dataset.del){ e.preventDefault(); if(confirm("Remove this saved class list?")){ delete r[e.target.dataset.del]; store.set("hk.rosters", r); renderSetup(); } }
+  if(e.target.dataset.del){ e.preventDefault(); if(twice(e.target)){ delete r[e.target.dataset.del]; store.set("hk.rosters", r); renderSetup(); } }
 });
 $("history").addEventListener("click", e=>{
   const all = store.get("hk.sessions", {});
   if(e.target.dataset.open){ e.preventDefault(); S = all[e.target.dataset.open]; S.running=false; setSubtitle(); show(S.ended?"review":"live"); }
-  if(e.target.dataset.rm){ e.preventDefault(); if(confirm("Delete this discussion and its transcript from this device?")){ delete all[e.target.dataset.rm]; store.set("hk.sessions", all); if(S&&S.id===e.target.dataset.rm) S=null; renderSetup(); } }
+  if(e.target.dataset.rm){ e.preventDefault(); if(twice(e.target)){ delete all[e.target.dataset.rm]; store.set("hk.sessions", all); if(S&&S.id===e.target.dataset.rm) S=null; renderSetup(); } }
 });
 function begin(cls, topic, names){
-  if(names.length<2){ alert("Add at least two students."); return; }
+  if(names.length<2){ flash("Add at least two student names."); return; }
   stopMic();
   S = newSession(cls, topic, names); undoStack=[]; selected=null;
   save(); setSubtitle(); show("live");
@@ -414,10 +443,11 @@ function startClock(){ if(!S.running){ S.startedAt=Date.now(); S.running=true; }
 function pauseClock(){ if(S.running){ S.elapsed += Date.now()-S.startedAt; S.running=false; } clearInterval(clock); tick(); }
 
 /* ================= Speech recognition ================= */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR = HOST ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
 let rec = null, micWanted = false, interim = "";
 function speechNotice(msg){ const n=$("speechNotice"); n.hidden=!msg; n.innerHTML=msg||""; }
 function startMic(){
+  if(dict){ micWanted=true; dict.start().catch(e=>{ micWanted=false; setMicState(); if(e&&e.code==="not_granted") speechNotice("Microphone was not allowed, so there is no live transcript. Tapping seats, rubric marks and typed notes still work."); }); setMicState(); return; }
   if(!SR){ speechNotice("This browser can't turn speech into text, so the app will run without a live transcript. Tapping seats, rubric marks and typed notes all still work. For voice, use <b>Safari</b> on an iPad or Mac, or Chrome outside mainland China."); return; }
   micWanted = true;
   if(rec) return;
@@ -440,8 +470,8 @@ function startMic(){
   try{ rec.start(); }catch(e){}
   setMicState();
 }
-function stopMic(){ micWanted=false; if(rec){ try{rec.stop();}catch(e){} } rec=null; interim=""; setMicState(); }
-function setMicState(){ $("micState").textContent = micWanted ? "Listening…" : (SR ? "Mic off" : "No voice in this browser"); }
+function stopMic(){ if(dict && micWanted){ dict.stop().catch(()=>{}); } micWanted=false; if(rec){ try{rec.stop();}catch(e){} } rec=null; interim=""; setMicState(); }
+function setMicState(){ $("micState").textContent = micWanted ? "Listening…" : ((SR||dict) ? "Mic off" : "No voice in this browser"); }
 function addSpeech(text){
   text = text.trim(); if(!text) return;
   let t = curTurn();
@@ -451,7 +481,7 @@ function addSpeech(text){
 }
 
 $("recBtn").onclick = ()=>{
-  if(S.ended){ if(!confirm("This discussion was ended. Continue recording it?")) return; S.ended=false; }
+  if(S.ended) S.ended=false;
   if(S.running){ pauseClock(); closeTurn(); stopMic(); }
   else { startClock(); startMic(); if(selected) tapSeat(selected); }
   setRecBtn(); save(); drawTable(); renderFeed();
@@ -488,7 +518,7 @@ function renderLive(){
   if(!S) return;
   drawTable(); renderFeed(); setRecBtn(); tick(); setMicState();
   if(S.running) startClock();
-  if(!SR) speechNotice("This browser can't turn speech into text, so the app will run without a live transcript. Tapping seats, rubric marks and typed notes all still work. For voice, use <b>Safari</b> on an iPad or Mac, or Chrome outside mainland China.");
+  if(!SR && !dict) speechNotice("This browser can't turn speech into text, so the app will run without a live transcript. Tapping seats, rubric marks and typed notes all still work. For voice, use <b>Safari</b> on an iPad or Mac, or Chrome outside mainland China.");
 }
 
 /* ================= Analysis ================= */
@@ -613,7 +643,7 @@ function printOnly(sel){
 }
 $("printAll").onclick = ()=>printOnly(".fb");
 $("printClass").onclick = ()=>printOnly("#classSummary");
-function download(name, text, type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function download(name, text, type){ if(dl){ dl.save({filename:name, data:text}).catch(()=>{}); return; } const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 const slug = ()=> (S.cls||"harkness").replace(/[^\w]+/g,"-").toLowerCase()+"-"+S.date.slice(0,10);
 $("dlTx").onclick = ()=> download(slug()+"-transcript.txt",
   [`Harkness discussion: ${S.cls||""}`, S.topic||"", new Date(S.date).toLocaleString(), ""].concat(
